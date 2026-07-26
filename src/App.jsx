@@ -4,10 +4,21 @@ import {
   Terminal, Cpu, Coffee, GitBranch, Database, Brain, Bot,
   MessageCircle, Users, Award, Puzzle, RefreshCw, Clock,
   Zap, Lightbulb, Sparkles, Heart, Code2, ExternalLink,
-  ChevronLeft, ChevronRight, Phone, Mail,
+  FileCode2, Palette, ChevronLeft, ChevronRight, FileText, Sun, Moon,
 } from 'lucide-react'
 import profilePic from './assets/profile.png'
 import aboutPhoto from './assets/about-photo.png'
+import certMlAi from './assets/certificates/cert-ml-ai.png'
+import certCyber from './assets/certificates/cert-cyber.png'
+import certFestronix from './assets/certificates/cert-festronix.png'
+import certHackwell from './assets/certificates/cert-hackwell.png'
+import certEnglish from './assets/certificates/cert-english.png'
+// Offer letter PDF lives in the public folder, so it's referenced by path directly
+// (no import needed) — see src/assets note below if you'd rather import it instead.
+
+import { createContext, useContext } from 'react'
+
+const ThemeContext = createContext('dark')
 
 // Fixed set of stars so they don't re-randomize on every render
 const STARS = Array.from({ length: 120 }, (_, i) => ({
@@ -19,26 +30,30 @@ const STARS = Array.from({ length: 120 }, (_, i) => ({
   duration: Math.random() * 3 + 2,
 }))
 
-function NightSky() {
+function NightSky({ theme }) {
+  const contextTheme = useContext(ThemeContext)
+  const isLight = (theme ?? contextTheme) === 'light'
   return (
     <div className="absolute inset-0 overflow-hidden pointer-events-none">
       <div
-        className="absolute -inset-y-1/4 -left-1/4 w-[150%] h-[150%] opacity-20 blur-3xl"
+        className="absolute -inset-y-1/4 -left-1/4 w-[150%] h-[150%] blur-3xl"
         style={{
-          background:
-            'linear-gradient(115deg, transparent 30%, rgba(96,165,250,0.25) 45%, rgba(167,139,250,0.3) 50%, rgba(96,165,250,0.25) 55%, transparent 70%)',
+          opacity: isLight ? 0.35 : 0.2,
+          background: isLight
+            ? 'linear-gradient(115deg, transparent 30%, rgba(59,130,246,0.25) 45%, rgba(139,92,246,0.3) 50%, rgba(59,130,246,0.25) 55%, transparent 70%)'
+            : 'linear-gradient(115deg, transparent 30%, rgba(96,165,250,0.25) 45%, rgba(167,139,250,0.3) 50%, rgba(96,165,250,0.25) 55%, transparent 70%)',
         }}
       />
       {STARS.map((star) => (
         <span
           key={star.id}
-          className="absolute rounded-full bg-white"
+          className={`absolute rounded-full ${isLight ? 'bg-sky-500' : 'bg-white'}`}
           style={{
             top: `${star.top}%`,
             left: `${star.left}%`,
             width: `${star.size}px`,
             height: `${star.size}px`,
-            opacity: 0.8,
+            opacity: isLight ? 0.6 : 0.8,
             animation: `twinkle ${star.duration}s ease-in-out ${star.delay}s infinite`,
           }}
         />
@@ -55,8 +70,10 @@ function NightSky() {
 
 // Shared background wrapper for every section: black base + blue-violet glow + stars
 function SectionBg({ id, children, className = '', contentClassName = '' }) {
+  const theme = useContext(ThemeContext)
+  const bg = theme === 'light' ? 'bg-white' : 'bg-black'
   return (
-    <section id={id} className={`relative bg-black overflow-hidden ${className}`}>
+    <section id={id} className={`relative ${bg} overflow-hidden transition-colors duration-500 ${className}`}>
       <NightSky />
       <div className={`relative z-10 ${contentClassName}`}>{children}</div>
     </section>
@@ -207,61 +224,6 @@ function HangingPhoto({ src }) {
   )
 }
 
-// Inline brand SVGs so we don't depend on lucide-react's brand icon exports,
-// which vary between package versions.
-function InstagramIcon({ className = '' }) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.8">
-      <rect x="3" y="3" width="18" height="18" rx="5" />
-      <circle cx="12" cy="12" r="4" />
-      <circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none" />
-    </svg>
-  )
-}
-
-function LinkedinIcon({ className = '' }) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} fill="currentColor">
-      <path d="M4.98 3.5C4.98 4.88 3.87 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1s2.48 1.12 2.48 2.5zM.24 8.25h4.5V23h-4.5V8.25zM8.75 8.25h4.31v2.01h.06c.6-1.13 2.06-2.32 4.24-2.32 4.53 0 5.37 2.98 5.37 6.86V23h-4.5v-6.7c0-1.6-.03-3.66-2.23-3.66-2.24 0-2.58 1.75-2.58 3.55V23h-4.5V8.25z" />
-    </svg>
-  )
-}
-
-function GithubIcon({ className = '' }) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} fill="currentColor">
-      <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.04-.72.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.75 2.7 1.25 3.36.96.1-.75.4-1.25.72-1.54-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.24 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.4-5.27 5.69.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.67.8.56A10.51 10.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z" />
-    </svg>
-  )
-}
-
-// Circular icon button that links straight out to a social/contact destination
-const SOCIAL_LINKS = [
-  { name: 'Instagram', icon: InstagramIcon, href: 'https://www.instagram.com/pageofzeldiya_11?igsh=MWZ0N3FocmJ3NXk1cg==' },
-  { name: 'LinkedIn', icon: LinkedinIcon, href: 'https://www.linkedin.com/in/sweety-carolin-192809381' },
-  { name: 'Phone', icon: Phone, href: 'tel:+918610866698' },
-  { name: 'Email', icon: Mail, href: 'mailto:sweetycarolin00@gmail.com' },
-  { name: 'GitHub', icon: GithubIcon, href: 'https://github.com/dashboardgithub' },
-]
-
-function SocialIconLink({ name, icon: Icon, href }) {
-  const isExternal = href.startsWith('http')
-  return (
-    <motion.a
-      href={href}
-      target={isExternal ? '_blank' : undefined}
-      rel={isExternal ? 'noopener noreferrer' : undefined}
-      aria-label={name}
-      title={name}
-      whileHover={{ scale: 1.15, y: -3 }}
-      whileTap={{ scale: 0.95 }}
-      className="w-10 h-10 rounded-full border border-violet-400/70 flex items-center justify-center text-violet-200 hover:text-sky-400 hover:border-sky-400 transition"
-    >
-      <Icon className="w-[18px] h-[18px]" />
-    </motion.a>
-  )
-}
-
 // Reusable gradient heading
 function GradientHeading({ children, className = '' }) {
   return (
@@ -359,14 +321,32 @@ const emergeItem = {
   visible: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.6, ease: 'easeOut' } },
 }
 
-const CORE_SKILLS = [
-  { name: 'Python', icon: Terminal },
-  { name: 'C', icon: Cpu },
-  { name: 'Java', icon: Coffee },
-  { name: 'DSA', icon: GitBranch },
-  { name: 'SQL', icon: Database },
-  { name: 'Machine Learning', icon: Brain },
-  { name: 'Artificial Intelligence', icon: Bot },
+const CORE_SKILL_GROUPS = [
+  {
+    category: 'Programming',
+    skills: [
+      { name: 'Python', icon: Terminal },
+      { name: 'C', icon: Cpu },
+      { name: 'Java', icon: Coffee },
+      { name: 'SQL', icon: Database },
+    ],
+  },
+  {
+    category: 'Tools',
+    skills: [
+      { name: 'GitHub', icon: Code2 },
+      { name: 'VS Code', icon: FileCode2 },
+      { name: 'Canva', icon: Palette },
+    ],
+  },
+  {
+    category: 'Concepts',
+    skills: [
+      { name: 'DSA', icon: GitBranch },
+      { name: 'Artificial Intelligence', icon: Bot },
+      { name: 'Machine Learning', icon: Brain },
+    ],
+  },
 ]
 
 const SOFT_SKILLS = [
@@ -391,118 +371,6 @@ const PROJECTS = [
     tags: ['Python', 'Flask', 'NLP', 'Speech Recognition'],
   },
 ]
-
-const CERTIFICATIONS = [
-  {
-    title: 'Paper Presentation — Festronix\'2k25',
-    description: 'National-level symposium at Ramakrishna College of Engineering, Trichy',
-  },
-  {
-    title: 'Cyber Security & Ethical Hacking Workshop',
-    description: 'Conducted by Ditto Security, part of Vortex — national-level symposium at NIT Trichy',
-  },
-  {
-    title: 'Foundational Course on Applied Machine Learning and AI',
-    description: 'Offered by CII Centre for AI — NCVET recognized certification',
-  },
-  {
-    title: 'General English Course',
-    description: '3-month course covering listening, speaking, reading, and writing, completed at Triumph Hub, Trichy',
-  },
-  {
-    title: 'Hackwell Hackathon — Participant',
-    description: 'Participated in Hackwell, conducted by Saranathan College of Engineering',
-  },
-]
-
-// A single square-ish certification card: fixed size, title pinned to the
-// top-center, description beneath, and a slight pop on hover.
-function CertificationCard({ title, description }) {
-  return (
-    <motion.div
-      whileHover={{ scale: 1.06, y: -6 }}
-      transition={{ type: 'spring', stiffness: 260, damping: 18 }}
-      className="flex-shrink-0 w-48 sm:w-56 h-72 sm:h-80 bg-black border border-violet-800 hover:border-sky-400 rounded-2xl p-5 flex flex-col items-center text-center"
-    >
-      <h3 className="font-semibold text-white text-sm sm:text-base leading-snug mb-3">
-        {title}
-      </h3>
-      <div className="w-10 h-[2px] bg-gradient-to-r from-sky-400 to-violet-400 rounded-full mb-4 shrink-0" />
-      <p className="text-gray-400 text-xs sm:text-sm leading-relaxed overflow-y-auto">
-        {description}
-      </p>
-    </motion.div>
-  )
-}
-
-// Carousel that shows 3 certification cards at a time, with prev/next
-// arrow controls beneath it.
-function CertificationsCarousel({ items }) {
-  const [startIndex, setStartIndex] = useState(0)
-  const visibleCount = 3
-  const maxStart = Math.max(items.length - visibleCount, 0)
-
-  function goPrev() {
-    setStartIndex((i) => Math.max(i - 1, 0))
-  }
-  function goNext() {
-    setStartIndex((i) => Math.min(i + 1, maxStart))
-  }
-
-  const visibleItems = items.slice(startIndex, startIndex + visibleCount)
-
-  return (
-    <div className="flex flex-col items-center gap-8">
-      <div className="w-full flex justify-center overflow-hidden">
-        <AnimatePresence mode="popLayout" initial={false}>
-          <motion.div
-            key={startIndex}
-            className="flex gap-5 sm:gap-6"
-            initial={{ opacity: 0, x: 30 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -30 }}
-            transition={{ duration: 0.35, ease: 'easeOut' }}
-          >
-            {visibleItems.map((cert) => (
-              <CertificationCard key={cert.title} title={cert.title} description={cert.description} />
-            ))}
-          </motion.div>
-        </AnimatePresence>
-      </div>
-
-      <div className="flex items-center gap-6">
-        <button
-          onClick={goPrev}
-          disabled={startIndex === 0}
-          aria-label="Previous certifications"
-          className="w-10 h-10 rounded-full border border-violet-700 flex items-center justify-center text-violet-200 hover:border-sky-400 hover:text-sky-400 transition disabled:opacity-30 disabled:cursor-not-allowed"
-        >
-          <ChevronLeft className="w-5 h-5" />
-        </button>
-
-        <div className="flex gap-2">
-          {Array.from({ length: maxStart + 1 }).map((_, i) => (
-            <span
-              key={i}
-              className={`w-2 h-2 rounded-full transition ${
-                i === startIndex ? 'bg-sky-400' : 'bg-violet-900'
-              }`}
-            />
-          ))}
-        </div>
-
-        <button
-          onClick={goNext}
-          disabled={startIndex === maxStart}
-          aria-label="Next certifications"
-          className="w-10 h-10 rounded-full border border-violet-700 flex items-center justify-center text-violet-200 hover:border-sky-400 hover:text-sky-400 transition disabled:opacity-30 disabled:cursor-not-allowed"
-        >
-          <ChevronRight className="w-5 h-5" />
-        </button>
-      </div>
-    </div>
-  )
-}
 
 // A card showing one soft skill: icon + name + animated progress bar
 function SoftSkillCard({ icon: Icon, name, level }) {
@@ -532,6 +400,90 @@ function SoftSkillCard({ icon: Icon, name, level }) {
         />
       </div>
     </motion.div>
+  )
+}
+
+const CERTIFICATIONS = [
+  {
+    title: "Paper Presentation — Festronix'2k25",
+    org: 'National-level symposium at Ramakrishna College of Engineering, Trichy',
+    image: certFestronix,
+  },
+  {
+    title: 'Cyber Security & Ethical Hacking Workshop',
+    org: "Conducted by Ditto Security, part of Vortex '26 — NIT Trichy",
+    image: certCyber,
+  },
+  {
+    title: 'Foundational Course on Applied ML and AI',
+    org: 'Offered by CII Centre for AI — NCVET recognized certification',
+    image: certMlAi,
+  },
+  {
+    title: 'General English Course',
+    org: '3-month course (listening, speaking, reading, writing) — Triumph Hub, Trichy',
+    image: certEnglish,
+  },
+  {
+    title: 'Hackwell 2026',
+    org: 'Participation — Dept. of AI & Data Science, Saranathan College of Engineering',
+    image: certHackwell,
+  },
+]
+
+// Shows 3 fixed-size vertical cards at a time, with left/right arrows below
+// to move through the full list. Hovering a card enlarges it slightly.
+function CertificationsCarousel({ items }) {
+  const [start, setStart] = useState(0)
+  const visible = items.slice(start, start + 3)
+  const canPrev = start > 0
+  const canNext = start + 3 < items.length
+
+  return (
+    <div>
+      <div className="flex flex-wrap justify-center gap-6 mb-8">
+        {visible.map((cert) => (
+          <motion.div
+            key={cert.title}
+            whileHover={{ scale: 1.06, y: -6 }}
+            transition={{ type: 'spring', stiffness: 260, damping: 18 }}
+            className="w-56 h-80 md:w-64 md:h-96 bg-black border border-violet-800 hover:border-sky-400 rounded-2xl p-5 flex flex-col"
+          >
+            <h3 className="text-center font-semibold text-white text-sm md:text-base mb-4">
+              {cert.title}
+            </h3>
+            <p className="text-gray-400 text-xs md:text-sm leading-relaxed flex-1 text-center">
+              {cert.org}
+            </p>
+            <a
+              href={cert.image}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 text-xs md:text-sm font-medium text-sky-400 hover:text-white transition text-center border border-sky-800 hover:border-sky-400 rounded-full py-2"
+            >
+              View Certificate
+            </a>
+          </motion.div>
+        ))}
+      </div>
+
+      <div className="flex justify-center gap-6">
+        <button
+          onClick={() => setStart((s) => Math.max(0, s - 1))}
+          disabled={!canPrev}
+          className="w-11 h-11 rounded-full bg-black border border-violet-800 disabled:opacity-30 disabled:cursor-not-allowed hover:border-sky-400 transition flex items-center justify-center"
+        >
+          <ChevronLeft className="w-5 h-5 text-violet-200" />
+        </button>
+        <button
+          onClick={() => setStart((s) => Math.min(items.length - 3, s + 1))}
+          disabled={!canNext}
+          className="w-11 h-11 rounded-full bg-black border border-violet-800 disabled:opacity-30 disabled:cursor-not-allowed hover:border-sky-400 transition flex items-center justify-center"
+        >
+          <ChevronRight className="w-5 h-5 text-violet-200" />
+        </button>
+      </div>
+    </div>
   )
 }
 
@@ -568,9 +520,93 @@ function ProjectCard({ title, link, description, tags }) {
   )
 }
 
+// Collaboration form — submits via Formspree so messages land in your inbox
+// without needing your own backend. Replace FORMSPREE_ENDPOINT below with
+// your real endpoint from formspree.io.
+const FORMSPREE_ENDPOINT = 'https://formspree.io/f/xpqvovqq'
+
+function ContactForm() {
+  const [form, setForm] = useState({ name: '', email: '', message: '' })
+  const [status, setStatus] = useState('idle') // idle | sending | success | error
+
+  async function handleSubmit(e) {
+    e.preventDefault()
+    setStatus('sending')
+    try {
+      const res = await fetch(FORMSPREE_ENDPOINT, {
+        method: 'POST',
+        headers: { Accept: 'application/json' },
+        body: new FormData(e.target),
+      })
+      if (res.ok) {
+        setStatus('success')
+        setForm({ name: '', email: '', message: '' })
+      } else {
+        setStatus('error')
+      }
+    } catch {
+      setStatus('error')
+    }
+  }
+
+  return (
+    <div className="text-left">
+      <GradientHeading className="text-3xl md:text-4xl mb-2">Got an idea? Let's make it real.</GradientHeading>
+      <p className="text-gray-400 mb-6 text-sm md:text-base">
+        Send a message and I'll get back to you by email.
+      </p>
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <input
+          type="text"
+          name="name"
+          placeholder="Name"
+          required
+          value={form.name}
+          onChange={(e) => setForm({ ...form, name: e.target.value })}
+          className="w-full bg-black border border-violet-800 focus:border-sky-400 outline-none rounded-lg px-4 py-3 text-white placeholder-gray-500 transition"
+        />
+        <input
+          type="email"
+          name="email"
+          placeholder="Email"
+          required
+          value={form.email}
+          onChange={(e) => setForm({ ...form, email: e.target.value })}
+          className="w-full bg-black border border-violet-800 focus:border-sky-400 outline-none rounded-lg px-4 py-3 text-white placeholder-gray-500 transition"
+        />
+        <textarea
+          name="message"
+          placeholder="Message"
+          required
+          rows={4}
+          value={form.message}
+          onChange={(e) => setForm({ ...form, message: e.target.value })}
+          className="w-full bg-black border border-violet-800 focus:border-sky-400 outline-none rounded-lg px-4 py-3 text-white placeholder-gray-500 transition resize-none"
+        />
+        <button
+          type="submit"
+          disabled={status === 'sending'}
+          className="bg-gradient-to-r from-sky-500 to-violet-500 hover:opacity-90 transition px-6 py-3 rounded-full font-medium text-white disabled:opacity-50"
+        >
+          {status === 'sending' ? 'Sending...' : 'Send Message'}
+        </button>
+
+        {status === 'success' && (
+          <p className="text-sky-400 text-sm mt-2">Message sent — thank you! I'll reply by email soon.</p>
+        )}
+        {status === 'error' && (
+          <p className="text-red-400 text-sm mt-2">Something went wrong. Please try again or email me directly.</p>
+        )}
+      </form>
+    </div>
+  )
+}
+
 function App() {
   const [showSplash, setShowSplash] = useState(true)
   const [heroStep, setHeroStep] = useState(0)
+  const [theme, setTheme] = useState('dark')
+  const isLight = theme === 'light'
 
   useEffect(() => {
     const timer = setTimeout(() => setShowSplash(false), 2000)
@@ -585,8 +621,40 @@ function App() {
   }, [showSplash])
 
   return (
-    <>
+    <ThemeContext.Provider value={theme}>
+      <div className={isLight ? 'theme-light' : ''}>
+      <style>{`
+        .theme-light .bg-black { background-color: #ffffff !important; }
+        .theme-light .text-white { color: #1e1b4b !important; }
+        .theme-light .text-gray-300 { color: #334155 !important; }
+        .theme-light .text-gray-400 { color: #475569 !important; }
+        .theme-light .text-gray-500 { color: #64748b !important; }
+        .theme-light .text-gray-600 { color: #475569 !important; }
+        .theme-light .text-violet-200 { color: #6d28d9 !important; }
+        .theme-light .text-violet-300 { color: #7c3aed !important; }
+        .theme-light .border-violet-800 { border-color: #ddd6fe !important; }
+        .theme-light .border-violet-900 { border-color: #ede9fe !important; }
+        .theme-light .bg-black\\/80 { background-color: rgba(255,255,255,0.85) !important; }
+        .theme-light .bg-violet-950\\/60 { background-color: #ede9fe !important; }
+        .theme-light .border-violet-800\\/60 { border-color: #ddd6fe !important; }
+        .theme-light input, .theme-light textarea { color: #1e1b4b !important; }
+        .theme-light input::placeholder, .theme-light textarea::placeholder { color: #94a3b8 !important; }
+      `}</style>
+
       <CursorTrail />
+
+      {/* Theme toggle */}
+      <button
+        onClick={() => setTheme(isLight ? 'dark' : 'light')}
+        aria-label="Toggle day/night mode"
+        className="fixed top-4 right-4 z-[60] w-11 h-11 rounded-full bg-black/80 border border-violet-800 backdrop-blur flex items-center justify-center hover:border-sky-400 transition"
+      >
+        {isLight ? (
+          <Moon className="w-5 h-5 text-violet-700" />
+        ) : (
+          <Sun className="w-5 h-5 text-sky-400" />
+        )}
+      </button>
 
       {/* Splash Screen */}
       <AnimatePresence>
@@ -657,7 +725,7 @@ function App() {
             />
           </p>
           <motion.div
-            className="flex flex-col gap-5 items-center md:items-start"
+            className="flex gap-4 justify-center md:justify-start"
             initial={{ opacity: 0, y: 10 }}
             animate={heroStep >= 5 ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
             transition={{ duration: 0.5 }}
@@ -668,11 +736,12 @@ function App() {
             >
               View My Work
             </a>
-            <div className="flex gap-3">
-              {SOCIAL_LINKS.map((social) => (
-                <SocialIconLink key={social.name} {...social} />
-              ))}
-            </div>
+            <a
+              href="#contact"
+              className="border border-violet-400 hover:border-white transition px-6 py-2 rounded-full font-medium text-white text-center"
+            >
+              Contact Me
+            </a>
           </motion.div>
         </div>
       </SectionBg>
@@ -756,11 +825,20 @@ function App() {
           variants={emergeContainer}
         >
           <motion.div variants={emergeItem}>
-            <GradientHeading className="text-4xl md:text-5xl mb-12">Core Skills</GradientHeading>
+            <GradientHeading className="text-4xl md:text-5xl mb-14">Core Skills</GradientHeading>
           </motion.div>
-          <div className="flex flex-wrap justify-center gap-6">
-            {CORE_SKILLS.map((skill) => (
-              <SkillIconCard key={skill.name} icon={skill.icon} name={skill.name} />
+          <div className="space-y-12">
+            {CORE_SKILL_GROUPS.map((group) => (
+              <motion.div key={group.category} variants={emergeItem}>
+                <h3 className="text-lg md:text-xl font-semibold text-violet-300 mb-6 tracking-wide uppercase">
+                  {group.category}
+                </h3>
+                <div className="flex flex-wrap justify-center gap-6">
+                  {group.skills.map((skill) => (
+                    <SkillIconCard key={skill.name} icon={skill.icon} name={skill.name} />
+                  ))}
+                </div>
+              </motion.div>
             ))}
           </div>
         </motion.div>
@@ -808,29 +886,31 @@ function App() {
 
       {/* Experience Section */}
       <SectionBg id="experience" className="min-h-screen flex items-center justify-center py-20 px-6 text-white">
-        <motion.div
-          className="max-w-3xl mx-auto"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
-          variants={emergeContainer}
-        >
-          <motion.div variants={emergeItem}>
-            <GradientHeading className="text-4xl md:text-5xl mb-10 text-center">Experience</GradientHeading>
-          </motion.div>
-          <motion.div variants={emergeItem} className="bg-black border border-violet-800 rounded-xl p-6">
+        <div className="max-w-3xl mx-auto">
+          <GradientHeading className="text-4xl md:text-5xl mb-10 text-center">Experience</GradientHeading>
+          <div className="bg-black border border-violet-800 rounded-xl p-6">
             <p className="text-sky-400 text-sm font-medium mb-1">Ongoing</p>
             <h3 className="text-xl font-semibold mb-1 text-white">Machine Learning with Python — Intern</h3>
             <p className="text-violet-200 mb-3">Shiksha Vertex</p>
-            <p className="text-gray-400 text-sm leading-relaxed">
-              Applying Python and machine learning concepts to real-world problem
-              statements; working with ML libraries and workflows.
+            <p className="text-gray-400 text-sm leading-relaxed mb-5">
+              A 2 month internship by ShikshaVertex focused on applying Python and
+              machine learning concepts to real-world problem statements and working
+              with ML libraries and workflows.
             </p>
-          </motion.div>
-        </motion.div>
+            <a
+              href={`${import.meta.env.BASE_URL}offer-letter.pdf`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 text-xs md:text-sm font-medium text-sky-400 hover:text-white transition border border-sky-800 hover:border-sky-400 rounded-full px-4 py-2"
+            >
+              <FileText className="w-4 h-4" />
+              View Offer Letter
+            </a>
+          </div>
+        </div>
       </SectionBg>
 
-      {/* Certifications Section — carousel of fixed-size vertical cards, 3 visible at a time */}
+      {/* Certifications Section */}
       <SectionBg id="certifications" className="min-h-screen flex items-center justify-center py-20 px-6 text-white">
         <motion.div
           className="max-w-4xl mx-auto w-full"
@@ -842,41 +922,36 @@ function App() {
           <motion.div variants={emergeItem}>
             <GradientHeading className="text-4xl md:text-5xl mb-12 text-center">Certifications & Workshops</GradientHeading>
           </motion.div>
-          <motion.div variants={emergeItem}>
-            <CertificationsCarousel items={CERTIFICATIONS} />
-          </motion.div>
+          <CertificationsCarousel items={CERTIFICATIONS} />
         </motion.div>
       </SectionBg>
 
       {/* Contact Section */}
       <SectionBg id="contact" className="min-h-screen flex items-center justify-center py-20 px-6 text-white">
-        <motion.div
-          className="max-w-2xl mx-auto text-center"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
-          variants={emergeContainer}
-        >
-          <motion.div variants={emergeItem}>
-            <GradientHeading className="text-4xl md:text-5xl mb-6">Get In Touch</GradientHeading>
-          </motion.div>
-          <motion.p variants={emergeItem} className="text-gray-400 mb-8">
-            Open to AI Engineering, ML, Data Science, and Software Development opportunities.
-          </motion.p>
-          <motion.div variants={emergeItem} className="flex flex-col items-center gap-3 text-gray-300">
-            <a href="mailto:sweetycarolin00@gmail.com" className="hover:text-sky-400 transition">sweetycarolin00@gmail.com</a>
-            <p>+91 86108 66698</p>
-            <a href="https://www.linkedin.com/in/sweety-carolin-192809381" target="_blank" rel="noopener noreferrer" className="hover:text-sky-400 transition">LinkedIn Profile</a>
-            <p>Trichy, Tamil Nadu, India</p>
-          </motion.div>
-        </motion.div>
+        <div className="max-w-2xl mx-auto w-full">
+          <ContactForm />
+
+          <div className="mt-16 text-center">
+            <GradientHeading className="text-3xl md:text-4xl mb-6">Turning ideas into impact</GradientHeading>
+            <p className="text-gray-400 mb-8">
+              Open to AI Engineering, ML, Data Science, and Software Development opportunities.
+            </p>
+            <div className="flex flex-col items-center gap-3 text-gray-300">
+              <a href="mailto:sweetycarolin00@gmail.com" className="hover:text-sky-400 transition">sweetycarolin00@gmail.com</a>
+              <p>+91 86108 66698</p>
+              <a href="https://www.linkedin.com/in/sweety-carolin-192809381" target="_blank" rel="noopener noreferrer" className="hover:text-sky-400 transition">LinkedIn Profile</a>
+              <p>Trichy, Tamil Nadu, India</p>
+            </div>
+          </div>
+        </div>
       </SectionBg>
 
       {/* Footer */}
       <footer className="bg-black text-violet-300 text-center py-6 text-sm border-t border-violet-900">
         © 2026 Sweety Carolin E. Built with React & Tailwind CSS.
       </footer>
-    </>
+      </div>
+    </ThemeContext.Provider>
   )
 }
 
